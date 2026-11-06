@@ -1,18 +1,10 @@
 <script setup>
 import {RouterView} from 'vue-router'
-import {defineAsyncComponent, provide, reactive, ref} from "vue";
+import {provide, reactive, ref} from "vue";
 import Navbar from "@/components/generic/navbar.vue";
 import {icon_by_id} from "@/scripts/database.js";
 import Icon_modal from "@/components/icon/Icon_modal.vue";
 import atlas_pages from "@/assets/atlas.json";
-
-let NotificationModal = defineAsyncComponent(() => import("@/components/generic/notificationModal.vue"))
-
-let alert_content = ref({
-  title: 'Test title',
-  message: 'Test message'
-})
-provide('alert_content', alert_content)
 
 const settings = reactive({
   icon_only: false,
@@ -50,7 +42,6 @@ function icon_modal_close() {
   />
 
   <div class="home_wrapper">
-    <notification-modal/>
     <navbar/>
     <RouterView/>
   </div>

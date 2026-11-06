@@ -1,5 +1,5 @@
 <script setup>
-import {computed, inject} from "vue";
+import {computed, inject, ref, watch} from "vue";
 import Tag_list from "@/components/icon/tag_list.vue";
 import Icon_image from "@/components/icon/Icon_image.vue";
 import Icon_node_preview from "@/components/icon/Icon_node_preview.vue";
@@ -13,7 +13,6 @@ let props = defineProps({
 
 let emits = defineEmits(['close'])
 
-let alert_content = inject('alert_content')
 const search = inject('search')
 
 // Like clicking a tag: shows every icon of this category
@@ -23,14 +22,34 @@ function search_category() {
 
 const houdini_name = computed(() => icon_houdini_name(props.data))
 
-function add_to_clipboard() {
-  navigator.clipboard.writeText(houdini_name.value);
+const copied = ref(false)
+const copy_count = ref(0) // Keys the popup so every click replays its animation
+const popup_style = ref({})
+let copied_timeout = null
 
-  alert_content.value = {
-    title: 'Copied!',
-    message: 'Icon was copied to clipboard'
-  }
+function reset_copied() {
+  clearTimeout(copied_timeout)
+  copied.value = false
 }
+
+async function add_to_clipboard(e) {
+  await navigator.clipboard.writeText(houdini_name.value);
+
+  // Kept far enough from the edges for the popup to stay fully on screen
+  const margin = 50
+  popup_style.value = {
+    left: `${Math.min(Math.max(e.clientX, margin), window.innerWidth - margin)}px`,
+    top: `${Math.max(e.clientY - 12, margin)}px`,
+  }
+
+  clearTimeout(copied_timeout)
+  copy_count.value++
+  copied.value = true
+  copied_timeout = setTimeout(reset_copied, 1000)
+}
+
+// The modal is reused between icons, don't carry the state over to the next one
+watch([() => props.data?.id, () => props.visibility], reset_copied)
 
 function download_svg(data) {
   let file = data.name
@@ -131,8 +150,12 @@ const position_style = computed(() => {
 
     <div class="icon_path_box" @click="add_to_clipboard">
       <div class="bi-copy"/>
-      <div>{{ houdini_name }}
-      </div>
+      <div>{{ houdini_name }}</div>
+    </div>
+
+    <div v-if="copied" :key="copy_count" class="copy_popup" :style="popup_style">
+      <div class="bi-check-lg"/>
+      <div>Copied</div>
     </div>
 
     <tag_list class="tags"
@@ -278,6 +301,48 @@ const position_style = computed(() => {
 .icon_path_box:hover {
   background-color: #2c3e50;
   outline: 2px solid #486582;
+}
+
+.copy_popup {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  padding: 6px 10px;
+  background-color: #2a4766;
+  outline: 2px solid #5f89b3;
+  border-radius: 5px;
+  box-shadow: rgba(0, 0, 0, 0.6) 0 2px 10px;
+  color: white;
+
+  font-size: 0.8em;
+  line-height: 1;
+  white-space: nowrap;
+
+  animation: copy_popup 800ms ease-out forwards;
+}
+
+@keyframes copy_popup {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -80%);
+  }
+  10% {
+    opacity: 1;
+    transform: translate(-50%, -100%);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -100%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -130%);
+  }
 }
 
 .tags {
