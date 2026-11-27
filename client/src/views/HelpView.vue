@@ -50,7 +50,6 @@ onMounted(() => {
         <div class="faq_body">
           <p>Click an icon to expand it, then click its name to copy it. Paste it into the <strong>Icon</strong> field
             of your HDA's Type Properties.</p>
-          <p class="hint">Either the full path or just the file name works.</p>
           <img src="/help_images/img_1.webp" alt="Copying an icon name into an HDA's icon field" class="image_block">
         </div>
       </div>

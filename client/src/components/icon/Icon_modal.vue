@@ -4,6 +4,7 @@ import Tag_list from "@/components/icon/tag_list.vue";
 import Icon_image from "@/components/icon/Icon_image.vue";
 import Icon_node_preview from "@/components/icon/Icon_node_preview.vue";
 import {version_span_parts, version_list, icon_houdini_name} from "@/scripts/database.js";
+import {track_goal} from "@/scripts/analytics.js";
 
 let props = defineProps({
   position: Object,
@@ -34,6 +35,7 @@ function reset_copied() {
 
 async function add_to_clipboard(e) {
   await navigator.clipboard.writeText(houdini_name.value);
+  track_goal("copy_icon", {icon: houdini_name.value})
 
   // Kept far enough from the edges for the popup to stay fully on screen
   const margin = 50
